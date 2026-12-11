@@ -233,8 +233,7 @@ function heatKey() {
     ? scoreEntries
     : [["heat-below", "Below the Grand Total"], ["heat-fair", "At or above it, below 3"], ["heat-good", "At or above it, 3 and up"]];
   return el("div", { className: "heat-key" },
-    entries.map(([className, label]) => el("span", { className: "heat-entry" }, el("span", { className: `swatch ${className}` }), label)),
-    el("span", { className: "muted small" }, "The Grand Total isn't colored."));
+    entries.map(([className, label]) => el("span", { className: "heat-entry" }, el("span", { className: `swatch ${className}` }), label)));
 }
 
 // MARK: Page
