@@ -9,7 +9,7 @@ const articles = [
   {
     title: "Getting Around",
     body: [
-      "The sidebar lists the pages shared with you. **At a Glance** shows one card per page with its headline number; click a card to open the page. On a phone, open the pages with **☰ Menu** beside the page title.",
+      "The sidebar lists the pages shared with you. **At a Glance** shows one card per page with its headline number; click a card to open the page. On a wide screen, the button beside Observation Insights shrinks the sidebar to its icons (point at one to see its name) and widens it again; the browser remembers your choice. On a phone, open the pages with **☰ Menu** beside the page title.",
       "If only certain teachers were shared with you (no campus), you see their **Teacher Profile**, plus the Leader Board if it was shared.",
       "A district's admin who signs in with the Apple Account they use in the app sees their own districts here too, view only, with every page the website has (Teacher Growth and Observer Calibration are in the app). Notes stay in the app.",
       "If campuses from more than one district are shared with you, a **District** menu appears in the sidebar. Choose a district to see it on its own, with its own calendar and PM Routines, or **All Districts** to see them together, grouped by District. Profiles and the Leader Board are in each district.",

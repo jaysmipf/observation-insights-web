@@ -23,6 +23,7 @@ import { settingsPage } from "./settings.js";
 import { helpPage, showWelcomeIfNeeded } from "./help.js";
 import { applyTheme } from "./theme.js";
 import { storage } from "./storage.js";
+import { icon } from "./icons.js";
 import { watchIdle, hasBeenIdle, markActive, clearActivity } from "./idle.js";
 import { isSample, loadSample, sampleRanking } from "./sample.js";
 import { allowsWebsite, combinedStatus, contactEmail, licenseStatus, planTitles } from "./licensing.js";
@@ -229,6 +230,8 @@ function showAccount() {
   label.textContent = text ? `Signed in as ${text}` : "";
   label.title = text;
   label.hidden = !text || isSample;
+  // The collapsed sidebar shows only the Sign Out icon, so its tooltip says who's signed in.
+  $("sign-out").title = text && !isSample ? `Sign Out (${text})` : "Sign Out";
 }
 
 async function lookUpEmail() {
@@ -418,6 +421,42 @@ function openTeacher(employeeID) {
   openPage("teacherProfile");
 }
 
+// MARK: Sidebar icons and collapsing
+
+/// Each page's icon (Lucide, chosen to match the app's SF Symbols).
+const pageIcons = {
+  plan: "badge-check", glance: "binoculars", leaderBoard: "trophy",
+  campusProfile: "school", observerProfile: "clipboard-pen-line", teacherProfile: "id-card", trends: "chart-spline",
+  lookFors: "chart-column", dataTable: "table", documentStatus: "file-search", actionSteps: "footprints",
+  feedbackCycles: "repeat", coverage: "user-search", ttessTrends: "chart-spline", ttessDimensions: "chart-column",
+  ttessDataTable: "table", ttessDocumentStatus: "file-search", shared: "share-2", settings: "settings", help: "circle-help",
+};
+
+/// The sidebar shrinks to its icons on wide screens (remembered in this browser); phones keep the drawer.
+const collapsedKey = "observationInsightsSidebarCollapsed";
+const sidebarIsCollapsed = () => $("signed-in").classList.contains("sidebar-collapsed");
+
+function setSidebarCollapsed(collapsed, redraw = true) {
+  $("signed-in").classList.toggle("sidebar-collapsed", collapsed);
+  storage.setItem(collapsedKey, collapsed ? "true" : "false");
+  const toggle = $("sidebar-toggle");
+  const title = collapsed ? "Expand Sidebar" : "Collapse Sidebar";
+  toggle.replaceChildren(icon(collapsed ? "panel-left-open" : "panel-left-close", 20));
+  toggle.setAttribute("aria-label", title);
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  toggle.title = title;
+  if (redraw && state.data) renderSidebar();
+}
+$("sidebar-toggle").addEventListener("click", () => setSidebarCollapsed(!sidebarIsCollapsed()));
+$("district-icon").addEventListener("click", () => {
+  // Choosing a district needs the full sidebar's menu.
+  setSidebarCollapsed(false);
+  $("district-select").focus();
+});
+$("district-icon").append(icon("building-2", 20));
+document.querySelector("#sign-out .sign-out-icon").append(icon("log-out", 18));
+setSidebarCollapsed(storage.getItem(collapsedKey) === "true", false);
+
 function setMenuOpen(open) {
   $("signed-in").classList.toggle("menu-open", open);
   $("menu-button").setAttribute("aria-expanded", String(open));
@@ -449,17 +488,20 @@ function renderSidebar() {
   }
   const list = $("page-list");
   list.replaceChildren();
+  const collapsed = sidebarIsCollapsed();
   let section = "";
   for (const page of visiblePages()) {
     if (page.section !== section) {
       section = page.section;
-      list.append(el("li", { className: "section" }, section));
+      // Collapsed, a heading is just its divider line (its name stays for screen readers).
+      list.append(el("li", { className: "section" }, el("span", { className: "section-name" }, section)));
     }
     list.append(el("li", {}, el("button", {
       type: "button",
       "aria-current": page.key === state.page ? "page" : "false",
+      title: collapsed ? page.title : null,
       onClick: () => openPage(page.key),
-    }, page.title)));
+    }, icon(pageIcons[page.key] ?? "circle-help"), el("span", { className: "label" }, page.title))));
   }
 }
 
